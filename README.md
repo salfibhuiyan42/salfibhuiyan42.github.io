@@ -2,7 +2,7 @@
 
 Personal portfolio site, hosted on GitHub Pages: https://salfibhuiyan42.github.io
 
-Dark red theme with a "live assembly" effect: each section is drawn as blueprint boxes, a swarm of cursors builds it, then the real content appears. The Replay button in the Contact section runs it again.
+Calm ivory and terracotta theme with a "live assembly" effect: each section is drawn as blueprint boxes, a swarm of cursors builds it, then the real content appears. The Replay button in the Contact section runs it again.
 
 **To update the content, edit `content.js`.** Name, projects, skills, education, certifications and contact links all live there. Push to `main` and GitHub Pages redeploys.
 

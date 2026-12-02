@@ -12,7 +12,7 @@ const PORTFOLIO = {
   heroLabel: ["MIS · Data &", "Business Analyst"],
   role: "Management Trainee & Analyst",
   tagline:
-    "BBA (MIS) student at North South University with all coursework completed. I turn messy data into accurate records, clear reports and better decisions.",
+    "BBA in Management Information Systems at North South University, all coursework completed. I turn business data into clear, reliable reports with Python, Excel, MySQL and Power BI.",
   portrait: "portrait-c455e21c.webp",
   location: "Dhaka, Bangladesh",
   availability: "Available to join immediately",
@@ -67,14 +67,15 @@ const PORTFOLIO = {
       github: ""
     },
     {
-      title: "Online Shopping in Bangladesh",
+      title: "The Growth of Online Shopping in Bangladesh",
       category: "research",
       preview: "research",
-      meta: "Research · North South University",
+      meta: "Research paper · ENG105, North South University",
       description:
-        "Identified 3 customer-behavior trends and 2 operational challenges from a primary survey and 8 secondary sources, then delivered 5 prioritized recommendations in a structured report.",
-      tech: ["Survey", "Market analysis", "Reporting"],
-      live: "",
+        "Surveyed 30 online shoppers and interviewed a small online business owner, combined with secondary reports on e-commerce in Bangladesh. Found convenience to be the main driver and product quality the biggest concern, and recommended better quality control, returns and delivery.",
+      tech: ["Survey", "Interview", "Market research"],
+      live: "https://drive.google.com/file/d/18oeBqwywnXWdlc0DOfT4hANYJmm_pEz0/view?usp=sharing",
+      liveLabel: "Read the paper",
       github: ""
     }
   ],
@@ -83,7 +84,7 @@ const PORTFOLIO = {
 
   about: {
     intro:
-      "I'm Salfi, an MIS student at North South University with all academic coursework completed. I sit where business meets technology: I understand how operations and teams work, and I have the technical skills to measure, organize and improve them.",
+      "I'm Salfi, an MIS student at North South University with all academic coursework completed. As a former Branch Manager I led staff, handled customers and kept accurate daily records, so I know how operations run day to day. Now I add the technical side: analysing data, building databases and reporting it clearly. I'm also a member of the NSU HR Club.",
     skills: [
       { group: "Analysis & reporting", items: ["Accuracy checking", "Discrepancy identification", "Report preparation", "Record keeping", "Coordination", "Meeting deadlines"] },
       { group: "Software", items: ["Advanced Excel", "Word", "PowerPoint", "Google Sheets", "Power BI", "MySQL", "Python (pandas)"] },
@@ -108,7 +109,19 @@ const PORTFOLIO = {
       title: "Bachelor of Business Administration (MIS)",
       place: "North South University",
       detail:
-        "All academic coursework completed. Coursework: Operations Management, Python for Data Analysis, Database Management (MySQL), Project Management, ERP, Digital Enterprise Management, Business Communication."
+        "All academic coursework completed. Coursework: Management Information Systems, Python for Data Analysis, Database Management (MySQL), ERP, Project Management."
+    },
+    {
+      when: "Experience",
+      title: "Branch Manager",
+      place: "Work experience",
+      detail: "Led branch staff, handled customers and kept accurate daily records."
+    },
+    {
+      when: "Club",
+      title: "Member, NSU HR Club",
+      place: "North South University",
+      detail: ""
     },
     { when: "2021 – 2023", title: "Higher Secondary Certificate (HSC)", place: "Govt. Tolaram College", detail: "" },
     { when: "2019 – 2021", title: "Secondary School Certificate (SSC)", place: "B.M Union School and College", detail: "" }
@@ -117,23 +130,24 @@ const PORTFOLIO = {
   // "Live. In use." list next to the education timeline
   live: [
     { name: "Memo Management System", meta: "Web app · live demo", url: "https://memo-system-6hhj.onrender.com/" },
+    { name: "Online shopping research paper", meta: "Research · read the paper", url: "https://drive.google.com/file/d/18oeBqwywnXWdlc0DOfT4hANYJmm_pEz0/view?usp=sharing" },
     { name: "Power BI certification", meta: "Data · certified", url: "https://drive.google.com/file/d/1v7ObXDoduvUW18gz3tn65uDEjPrUUBZ-/view?usp=sharing" },
     { name: "AWS Cloud Computing", meta: "Cloud · in progress", url: "" }
   ],
 
   certifications: [
-    { name: "Power BI Essentials and Sustainability Reporting", tag: "Data", url: "https://drive.google.com/file/d/1v7ObXDoduvUW18gz3tn65uDEjPrUUBZ-/view?usp=sharing" },
+    { name: "Power BI Essentials and Sustainability Reporting", tag: "Data & Cloud", url: "https://drive.google.com/file/d/1v7ObXDoduvUW18gz3tn65uDEjPrUUBZ-/view?usp=sharing" },
     { name: "AWS Cloud Computing", tag: "In progress", url: "" },
-    { name: "Expert AI Generalist", tag: "AI", url: "https://www.grameenphone.academy/cert/c45b5d50668c" },
-    { name: "AI Workflows and Agents", tag: "AI", url: "https://www.grameenphone.academy/cert/a7a902ce9d15" },
-    { name: "AI-Powered Communication", tag: "AI", url: "https://www.grameenphone.academy/cert/a39347e63ea7" },
-    { name: "From Insights to Influence", tag: "AI", url: "https://www.grameenphone.academy/cert/31a4ec104ddb" },
-    { name: "AI Career Edge", tag: "AI", url: "https://www.grameenphone.academy/cert/f02455957030" },
-    { name: "AI-Pro Aptitude Hacks", tag: "AI", url: "https://www.grameenphone.academy/cert/6f81ce73a740" },
-    { name: "AI+Superpresentations", tag: "AI", url: "https://www.grameenphone.academy/cert/e730f0c4c68a" },
-    { name: "Network Smarter with AI", tag: "AI", url: "https://www.grameenphone.academy/cert/f7c7f7e50c35" },
-    { name: "Personal Branding in AI Era", tag: "AI", url: "https://www.grameenphone.academy/cert/c1c00633fc21" },
-    { name: "Zero-Code App @ Vibe Coding", tag: "AI", url: "https://www.grameenphone.academy/cert/ebc011133781" }
+    { name: "Expert AI Generalist", tag: "Automation & digital tools", url: "https://www.grameenphone.academy/cert/c45b5d50668c" },
+    { name: "AI Workflows and Agents", tag: "Automation & digital tools", url: "https://www.grameenphone.academy/cert/a7a902ce9d15" },
+    { name: "Zero-Code App @ Vibe Coding", tag: "Automation & digital tools", url: "https://www.grameenphone.academy/cert/ebc011133781" },
+    { name: "AI-Powered Communication", tag: "Communication", url: "https://www.grameenphone.academy/cert/a39347e63ea7" },
+    { name: "From Insights to Influence", tag: "Communication", url: "https://www.grameenphone.academy/cert/31a4ec104ddb" },
+    { name: "AI+Superpresentations", tag: "Communication", url: "https://www.grameenphone.academy/cert/e730f0c4c68a" },
+    { name: "AI Career Edge", tag: "Career", url: "https://www.grameenphone.academy/cert/f02455957030" },
+    { name: "AI-Pro Aptitude Hacks", tag: "Career", url: "https://www.grameenphone.academy/cert/6f81ce73a740" },
+    { name: "Network Smarter with AI", tag: "Career", url: "https://www.grameenphone.academy/cert/f7c7f7e50c35" },
+    { name: "Personal Branding in AI Era", tag: "Career", url: "https://www.grameenphone.academy/cert/c1c00633fc21" }
   ],
 
   contact: {

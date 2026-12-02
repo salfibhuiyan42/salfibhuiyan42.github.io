@@ -60,17 +60,18 @@
     },
     database: () => {
       const T = [["CUSTOMERS", 22, 22], ["PRODUCTS", 226, 22], ["ORDERS", 124, 78], ["PAYMENTS", 22, 134], ["SUPPLIERS", 226, 134]];
-      const table = ([n, x, y]) => `<g transform="translate(${x} ${y})"><rect width="76" height="50" rx="3" fill="#0f0f11" stroke="#2c2c32"/><rect width="76" height="14" rx="3" fill="${n === "ORDERS" ? "#ff2d2d" : "#26262b"}"/><text x="6" y="10" font-family="JetBrains Mono, monospace" font-size="7" fill="#fff">${n}</text><rect x="6" y="21" width="46" height="4" rx="1" fill="#3a3a40"/><rect x="6" y="30" width="58" height="4" rx="1" fill="#2c2c32"/><rect x="6" y="39" width="36" height="4" rx="1" fill="#2c2c32"/></g>`;
-      const line = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} C ${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2} ${y2}" fill="none" stroke="#ff5a1f" stroke-width="1" stroke-dasharray="3 3" opacity=".8"/><circle cx="${x2}" cy="${y2}" r="2" fill="#ff5a1f"/>`;
+      const table = ([n, x, y]) => `<g transform="translate(${x} ${y})"><rect width="76" height="50" rx="3" fill="#fbf9f5" stroke="#d6cfc3"/><rect width="76" height="14" rx="3" fill="${n === "ORDERS" ? "#c9583f" : "#e4ddd2"}"/><text x="6" y="10" font-family="JetBrains Mono, monospace" font-size="7" fill="${n === "ORDERS" ? "#fff" : "#3d3832"}">${n}</text><rect x="6" y="21" width="46" height="4" rx="1" fill="#cfc8bc"/><rect x="6" y="30" width="58" height="4" rx="1" fill="#e4ddd2"/><rect x="6" y="39" width="36" height="4" rx="1" fill="#e4ddd2"/></g>`;
+      const line = (x1, y1, x2, y2) => `<path d="M${x1} ${y1} C ${(x1 + x2) / 2} ${y1}, ${(x1 + x2) / 2} ${y2}, ${x2} ${y2}" fill="none" stroke="#d8974f" stroke-width="1.2" stroke-dasharray="3 3" opacity=".9"/><circle cx="${x2}" cy="${y2}" r="2" fill="#d8974f"/>`;
       return `<div class="pv pv-db"><svg viewBox="0 0 324 206" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Database schema diagram">
         ${line(98, 47, 124, 100)}${line(226, 47, 200, 100)}${line(124, 112, 98, 158)}${line(264, 134, 264, 72)}
         ${T.map(table).join("")}</svg><span class="pv-chip">5 tables · 8 KPI queries · 0 integrity errors</span></div>`;
     },
     research: () => {
-      const rows = [["Trend 1 · customer behavior", 78], ["Trend 2 · customer behavior", 64], ["Trend 3 · customer behavior", 52], ["Operational challenges found", 40]];
-      return `<div class="pv pv-research"><p class="pv-q">Survey + 8 secondary sources</p>
-        ${rows.map(([l, v]) => `<div class="pv-r"><p>${l}</p><div><span style="width:${v}%"></span></div><b></b></div>`).join("")}
-        <span class="pv-stamp">5 RECOMMENDATIONS</span></div>`;
+      const rows = [["Convenience", "Main driver", "green"], ["Product quality", "Biggest concern", "amber"],
+                    ["Quality control, returns, delivery", "Recommended", "grey"]];
+      return `<div class="pv pv-research"><p class="pv-q">Survey of 30 shoppers + business owner interview</p>
+        <ul class="pv-list">${rows.map(([l, t, c]) => `<li><b class="pv-f">${l}</b><em class="pill ${c}">${t}</em></li>`).join("")}</ul>
+        <span class="pv-stamp">ENG105 RESEARCH PAPER</span></div>`;
     }
   };
   $("[data-filters]").innerHTML = P.filters
@@ -79,7 +80,7 @@
   $("[data-projects]").innerHTML = P.projects
     .map((p, i) => {
       const links = [
-        p.live && `<a href="${esc(p.live)}"${ext(p.live)}>Live demo ↗</a>`,
+        p.live && `<a href="${esc(p.live)}"${ext(p.live)}>${esc(p.liveLabel || "Live demo")} ↗</a>`,
         p.github && `<a href="${esc(p.github)}"${ext(p.github)}>Code ↗</a>`
       ].filter(Boolean).join("");
       const search = [p.title, p.meta, p.category, ...p.tech].join(" ").toLowerCase();
@@ -224,7 +225,7 @@
 
   const layer = $(".builder");
   const status = $(".status"), statusText = $(".s-text");
-  const ARROW = '<svg viewBox="0 0 15 20"><path d="M1 1v16l4.2-4 2.9 6.2 2.6-1.2-2.8-6H14L1 1z" fill="#fff" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+  const ARROW = '<svg viewBox="0 0 15 20"><path d="M1 1v16l4.2-4 2.9 6.2 2.6-1.2-2.8-6H14L1 1z" fill="#111" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/></svg>';
   const cursors = Array.from({ length: innerWidth < 640 ? 6 : 10 }, () => {
     const c = document.createElement("div");
     c.className = "cur";
