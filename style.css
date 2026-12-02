@@ -263,10 +263,10 @@ nav { flex: 1; display: flex; justify-content: center; }
 .acc { border-top: 1px solid var(--line); }
 .acc:last-child { border-bottom: 1px solid var(--line); }
 .acc button {
-  width: 100%; display: grid; grid-template-columns: 130px 1fr 30px; gap: 20px; align-items: center; text-align: left;
+  width: 100%; display: grid; grid-template-columns: 160px 1fr 30px; gap: 20px; align-items: center; text-align: left;
   padding: 22px 0; background: none; border: 0; cursor: pointer;
 }
-.acc .when { font-family: var(--mono); font-size: .74rem; color: var(--dim); }
+.acc .when { font-family: var(--mono); font-size: .74rem; color: var(--dim); white-space: nowrap; }
 .acc.current .when { color: var(--red-ink); }
 .acc .what b { display: block; font-size: 1.05rem; font-weight: 700; }
 .acc .what span { color: var(--muted); font-size: .88rem; }
@@ -278,7 +278,7 @@ nav { flex: 1; display: flex; justify-content: center; }
 .acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s cubic-bezier(.2, .8, .2, 1); }
 .acc.open .acc-body { grid-template-rows: 1fr; }
 .acc-body > div { overflow: hidden; }
-.acc-body p { padding: 0 0 24px 150px; color: var(--muted); font-size: .92rem; max-width: 760px; }
+.acc-body p { padding: 0 0 24px 180px; color: var(--muted); font-size: .92rem; max-width: 760px; }
 .live-title { font-family: var(--display); font-size: 3.4rem; line-height: .95; text-transform: uppercase; margin-bottom: 24px; }
 .live-title i { color: var(--orange); font-style: normal; }
 .live-title em { color: var(--red); font-style: normal; }

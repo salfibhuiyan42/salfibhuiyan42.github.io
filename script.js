@@ -140,8 +140,8 @@
   $("[data-education]").innerHTML = P.education
     .map((e, i) => {
       const has = !!e.detail;
-      return `<div class="acc${e.current ? " current" : ""}${has && i === 0 ? " open" : ""}${has ? "" : " static"}" data-build>
-        <button ${has ? `aria-expanded="${i === 0}"` : 'tabindex="-1"'}>
+      return `<div class="acc${e.current ? " current" : ""}${has && (e.open || i === 0) ? " open" : ""}${has ? "" : " static"}" data-build>
+        <button ${has ? `aria-expanded="${!!(e.open || i === 0)}"` : 'tabindex="-1"'}>
           <span class="when">${esc(e.when)}</span>
           <span class="what"><b>${esc(e.title)}</b><span>${esc(e.place)}</span></span>
           ${has ? '<span class="plus" aria-hidden="true"></span>' : "<span></span>"}

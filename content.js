@@ -12,7 +12,7 @@ const PORTFOLIO = {
   heroLabel: ["MIS · Data analysis", "& reporting"],
   role: "BBA (MIS) · Former Branch Manager",
   tagline:
-    "BBA in Management Information Systems at North South University, all coursework completed. I turn business data into clear, reliable reports with Python, Excel, MySQL and Power BI.",
+    "BBA in Management Information Systems at North South University, all coursework completed. Hands-on in e-commerce operations and branch management; I turn business data into clear, reliable reports with Python, Excel, MySQL and Power BI.",
   portrait: "portrait-c455e21c.webp",
   location: "Dhaka, Bangladesh",
   availability: "Available to join immediately",
@@ -84,7 +84,7 @@ const PORTFOLIO = {
 
   about: {
     intro:
-      "I'm Salfi, an MIS student at North South University with all academic coursework completed. As a former Branch Manager I led staff, handled customers and kept accurate daily records, so I know how operations run day to day. Now I add the technical side: analysing data, building databases and reporting it clearly. I'm also a member of the NSU HR Club.",
+      "I'm Salfi, an MIS student at North South University with all academic coursework completed. I've worked in order processing and customer support at an e-commerce brand, then as a Branch Manager leading staff and keeping accurate daily records, so I know how operations run day to day. I add the technical side: analysing data, building databases and reporting it clearly. I'm also a member of the NSU HR Club.",
     skills: [
       { group: "Analysis & reporting", items: ["Accuracy checking", "Discrepancy identification", "Report preparation", "Record keeping", "Coordination", "Meeting deadlines"] },
       { group: "Software", items: ["Advanced Excel", "Word", "PowerPoint", "Google Sheets", "Power BI", "MySQL", "Python (pandas)"] },
@@ -102,27 +102,32 @@ const PORTFOLIO = {
     signature: "Salfi"
   },
 
+  // Journey timeline (newest first). Items with a detail expand; open: true shows them expanded.
   education: [
+    {
+      when: "Jul 2026 – Nov 2026",
+      title: "Branch Manager",
+      place: "Wave Trends · South Banasree, Dhaka",
+      detail: "Scheduled staff across 2 daily shifts and managed the shop floor. Kept daily cash, procurement and stock records, and handled customer queries and complaints.",
+      open: true
+    },
+    {
+      when: "Jul 2025 – Jul 2026",
+      title: "E-commerce Operations Executive",
+      place: "SOLORA · Dhaka",
+      detail: "Processed and placed customer orders and managed inventory for a leather footwear, accessories and clothing brand. Handled customer support and reported to the managers and owners.",
+      open: true
+    },
     {
       when: "2023 – Present",
       current: true,
       title: "Bachelor of Business Administration (MIS)",
       place: "North South University",
       detail:
-        "All academic coursework completed. Coursework: Management Information Systems, Python for Data Analysis, Database Management (MySQL), ERP, Project Management."
+        "All academic coursework completed. Coursework: Management Information Systems, Python for Data Analysis, Database Management (MySQL), ERP, Project Management.",
+      open: true
     },
-    {
-      when: "Experience",
-      title: "Branch Manager",
-      place: "Work experience",
-      detail: "Led branch staff, handled customers and kept accurate daily records."
-    },
-    {
-      when: "Club",
-      title: "Member, NSU HR Club",
-      place: "North South University",
-      detail: ""
-    },
+    { when: "Club", title: "Member, NSU HR Club", place: "North South University", detail: "" },
     { when: "2021 – 2023", title: "Higher Secondary Certificate (HSC)", place: "Govt. Tolaram College", detail: "" },
     { when: "2019 – 2021", title: "Secondary School Certificate (SSC)", place: "B.M Union School and College", detail: "" }
   ],
@@ -130,6 +135,7 @@ const PORTFOLIO = {
   // "Live. In use." list next to the education timeline
   live: [
     { name: "Memo Management System", meta: "Web app · live demo", url: "https://memo-system-6hhj.onrender.com/" },
+    { name: "SOLORA", meta: "E-commerce brand I worked for", url: "https://solorabd.com/" },
     { name: "Online shopping research paper", meta: "Research · read the paper", url: "https://drive.google.com/file/d/18oeBqwywnXWdlc0DOfT4hANYJmm_pEz0/view?usp=sharing" },
     { name: "Power BI certification", meta: "Data · certified", url: "https://drive.google.com/file/d/1v7ObXDoduvUW18gz3tn65uDEjPrUUBZ-/view?usp=sharing" },
     { name: "AWS Cloud Computing", meta: "Cloud · in progress", url: "" }
