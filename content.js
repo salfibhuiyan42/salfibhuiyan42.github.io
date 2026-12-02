@@ -9,8 +9,8 @@ const PORTFOLIO = {
   lastName: "Bhuiyan",
   logo: "SALFI",
   greeting: "Hello, I'm",
-  heroLabel: ["MIS · Data &", "Business Analyst"],
-  role: "Management Trainee & Analyst",
+  heroLabel: ["MIS · Data analysis", "& reporting"],
+  role: "BBA (MIS) · Former Branch Manager",
   tagline:
     "BBA in Management Information Systems at North South University, all coursework completed. I turn business data into clear, reliable reports with Python, Excel, MySQL and Power BI.",
   portrait: "portrait-c455e21c.webp",
