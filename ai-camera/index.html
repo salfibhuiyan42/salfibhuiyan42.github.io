@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>AI Camera</title>
+<style>
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#000;color:#fff;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0}
+video,#ov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#top{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#000a,#0000);z-index:3}
+#top b{font-size:18px;display:flex;align-items:center;gap:8px}
+#dot{width:10px;height:10px;border-radius:50%;background:#888}
+#dot.on{background:#ff4f45;box-shadow:0 0 10px #ff4f45}
+#dot.think{animation:p .8s infinite alternate}
+@keyframes p{to{opacity:.25}}
+.ib{background:#0008;border:1px solid #fff3;color:#fff;border-radius:12px;padding:9px 12px;font:600 14px system-ui;min-height:40px}
+/* floating answer bubble */
+#float{position:absolute;left:50%;top:22%;transform:translate(-50%,10px);width:min(88vw,460px);max-height:44vh;overflow-y:auto;
+  background:rgba(12,12,14,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.18);
+  border-radius:20px;padding:14px 16px;box-shadow:0 10px 40px #0008;opacity:0;transition:opacity .25s,transform .25s;z-index:2;pointer-events:auto}
+#float.show{opacity:1;transform:translate(-50%,0)}
+#float .t{font:700 20px/1.2 system-ui;margin-bottom:4px}
+#float .b{font-size:15.5px;white-space:pre-wrap;color:#e8e8e8}
+#float:after{content:"";position:absolute;left:50%;bottom:-9px;width:16px;height:16px;background:inherit;border-right:1px solid rgba(255,255,255,.18);border-bottom:1px solid rgba(255,255,255,.18);transform:translateX(-50%) rotate(45deg)}
+#aim{position:absolute;left:50%;top:58%;width:64px;height:64px;transform:translate(-50%,-50%);border:2px solid #fff9;border-radius:50%;z-index:1;transition:border-color .2s,transform .2s}
+#aim.steady{border-color:#ff4f45;transform:translate(-50%,-50%) scale(.85)}
+#hint{position:absolute;left:0;right:0;top:calc(58% + 44px);text-align:center;font-size:13px;color:#fffb;text-shadow:0 1px 4px #000;z-index:1}
+#panel{position:absolute;left:0;right:0;bottom:0;padding:10px 12px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(#0000,#000c 30%);z-index:3}
+#modes{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+.m{flex:none;background:#0009;border:1px solid #fff3;color:#fff;border-radius:999px;padding:8px 14px;font:500 14px system-ui;min-height:38px}
+.m.sel{background:#fff;color:#000}
+#row{display:flex;gap:8px}
+#q{flex:1;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid #fff3;background:#000a;color:#fff;min-height:44px}
+#pause.on{background:#ff4f45;border-color:#ff4f45}
+#sheet{position:fixed;inset:0;background:#000e;display:none;align-items:center;justify-content:center;padding:20px;z-index:9}
+#sheet.show{display:flex}
+#sheet .box{background:#16181a;border:1px solid #333;border-radius:18px;padding:20px;max-width:420px;width:100%}
+#sheet h2{font-size:20px;margin-bottom:8px}
+#sheet p{color:#bbb;font-size:14px;margin-bottom:10px}
+#sheet a{color:#7cc4ff}
+#sheet input,#sheet select{width:100%;font-size:16px;padding:11px;border-radius:10px;border:1px solid #444;background:#000;color:#fff;margin:6px 0 12px}
+#sheet label{font-size:13px;color:#aaa}
+#save{width:100%;background:#ff4f45;color:#fff;border:0;border-radius:12px;padding:13px;font:700 16px system-ui}
+#msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:28px;text-align:center;color:#ddd;background:#000;z-index:4}
+#msg.show{display:flex}
+#msg div{max-width:420px}
+#msg button{margin-top:14px}
+</style>
+</head>
+<body>
+<div id="stage">
+  <video id="v" playsinline muted autoplay></video>
+  <canvas id="ov"></canvas>
+  <div id="aim"></div>
+  <div id="hint">Hold steady on something</div>
+  <div id="float" aria-live="polite"><div class="t" id="ft"></div><div class="b" id="fb"></div></div>
+
+  <div id="top">
+    <b><span id="dot"></span>AI Camera</b>
+    <div style="display:flex;gap:8px">
+      <button class="ib" id="flip" aria-label="Switch camera">Flip</button>
+      <button class="ib" id="set">Key</button>
+    </div>
+  </div>
+
+  <div id="panel">
+    <div id="modes"></div>
+    <div id="row">
+      <input id="q" placeholder="Ask something specific (optional)" autocomplete="off">
+      <button class="ib" id="pause" aria-pressed="false">Pause</button>
+    </div>
+  </div>
+
+  <div id="msg"><div><p id="msgT">Starting camera…</p><button class="ib" id="retry">Try again</button></div></div>
+</div>
+
+<div id="sheet">
+  <div class="box">
+    <h2>Free Gemini key</h2>
+    <p>1. Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and sign in with Google.<br>2. Tap “Create API key” and copy it.<br>3. Paste it below. It stays only on this phone.</p>
+    <label for="key">API key</label>
+    <input id="key" type="password" placeholder="AIza…" autocomplete="off">
+    <label for="model">Model</label>
+    <select id="model">
+      <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (fastest, recommended)</option>
+      <option value="gemini-2.5-flash">gemini-2.5-flash (smarter, slower)</option>
+      <option value="gemini-flash-lite-latest">gemini-flash-lite-latest</option>
+    </select>
+    <button id="save">Save</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const v=$("v"),ov=$("ov"),ctx=ov.getContext("2d");
+const MODES=[
+ ["What is this?","Name the main thing at the centre of the view."],
+ ["Explain","Name the main thing in view, then explain it simply."],
+ ["Solve","The view shows a question or problem (math, accounting, MCQ). Solve it; give the final answer clearly."],
+ ["Read text","Read the text in view. If not English, give its English meaning."],
+ ["Translate","Translate the text in view to English (if English, to Bangla)."],
+ ["Shop","Name the product (brand/model if visible) and what it's for."]
+];
+const MIN_GAP=4000;          // ms between AI calls (stays within free limits)
+const STEADY_MS=500;         // how long you must hold still
+const MOVE_T=14, NEW_T=10;   // motion / scene-change thresholds
+let mode=0,stream=null,facing="environment",det=null,paused=false,busy=false,ctrl=null;
+let lastAsk=0,steadySince=0,prevSig=null,askedSig=null;
+const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,x)=>{try{localStorage.setItem(k,x)}catch{}}};
+const cfg={key:store.get("aic_key")||"",model:store.get("aic_model2")||"gemini-2.5-flash-lite"};
+
+$("modes").innerHTML=MODES.map((m,i)=>`<button class="m${i?"":" sel"}" data-i="${i}">${m[0]}</button>`).join("");
+$("modes").onclick=e=>{const b=e.target.closest(".m");if(!b)return;mode=+b.dataset.i;[...$("modes").children].forEach(c=>c.classList.toggle("sel",c===b));askedSig=null};
+$("q").onchange=()=>{askedSig=null};
+
+/* ---- camera ---- */
+function fail(t){$("msgT").textContent=t;$("msg").classList.add("show")}
+async function start(){
+  stream?.getTracks().forEach(t=>t.stop());
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
+    fail(!window.isSecureContext?"Open this page from its https:// link (your GitHub Pages site), not as a downloaded file. Phones only allow the live camera on https pages."
+      :"This browser blocks the camera. If you opened the link inside Claude, Messenger, Facebook or another app, open it in Safari or Chrome instead.");return;
+  }
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}},audio:false});
+    v.srcObject=stream;await v.play();$("msg").classList.remove("show");
+    if(!cfg.key)$("sheet").classList.add("show");
+  }catch(e){
+    const n=e&&e.name;
+    const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    fail(n==="NotAllowedError"?(ios?"Camera is blocked. In Safari tap the \"aA\" (or page) icon in the address bar → Website Settings → Camera → Allow. Also check iPhone Settings → Apps → Safari → Camera → Allow. Then tap Try again."
+      :"Camera permission is off. In Chrome tap the icon left of the address → Permissions → Camera → Allow. Also: phone Settings → Apps → Chrome → Permissions → Camera → Allow. Then tap Try again.")
+      :n==="NotReadableError"?"Another app is using the camera. Close it and tap Try again."
+      :"Couldn't start the camera ("+(n||"error")+"). Tap Try again.");
+  }
+}
+$("retry").onclick=start;
+$("flip").onclick=()=>{facing=facing==="environment"?"user":"environment";start()};
+
+/* ---- steadiness detector: tiny 24x24 grey thumbnails ---- */
+const sc=document.createElement("canvas");sc.width=sc.height=24;const sx=sc.getContext("2d",{willReadFrequently:true});
+function sig(){sx.drawImage(v,0,0,24,24);const d=sx.getImageData(0,0,24,24).data,o=new Uint8Array(576);for(let i=0;i<576;i++)o[i]=(d[i*4]+d[i*4+1]+d[i*4+2])/3;return o}
+function diff(a,b){let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s/a.length}
+setInterval(()=>{
+  if(!v.videoWidth||paused)return;
+  const s=sig(),now=Date.now();
+  const moving=prevSig?diff(s,prevSig)>MOVE_T:true;prevSig=s;
+  if(moving){steadySince=now;$("aim").classList.remove("steady");return}
+  $("aim").classList.add("steady");
+  const isNew=!askedSig||diff(s,askedSig)>NEW_T;
+  if(isNew&&now-steadySince>=STEADY_MS&&now-lastAsk>=MIN_GAP&&!busy&&cfg.key){askedSig=s;ask()}
+},150);
+
+/* ---- instant offline labels (free, on-device) ---- */
+async function loadDet(){try{det=await cocoSsd.load({base:"lite_mobilenet_v2"});loop()}catch{}}
+function loop(){
+  (async()=>{
+    if(det&&v.readyState>=2&&!paused){
+      const preds=await det.detect(v,4,.6);
+      ov.width=ov.clientWidth*devicePixelRatio;ov.height=ov.clientHeight*devicePixelRatio;
+      const r=devicePixelRatio,vw=v.videoWidth,vh=v.videoHeight,cw=ov.width,ch=ov.height,s=Math.max(cw/vw,ch/vh),ox=(cw-vw*s)/2,oy=(ch-vh*s)/2;
+      ctx.lineWidth=2*r;ctx.font=`600 ${13*r}px system-ui`;
+      for(const p of preds){
+        const[x,y,w,h]=p.bbox,X=x*s+ox,Y=y*s+oy;
+        ctx.strokeStyle="#ffffffb0";ctx.strokeRect(X,Y,w*s,h*s);
+        const t=p.class,tw=ctx.measureText(t).width+10*r;
+        ctx.fillStyle="#000a";ctx.fillRect(X,Math.max(0,Y-20*r),tw,20*r);ctx.fillStyle="#fff";ctx.fillText(t,X+5*r,Math.max(0,Y-20*r)+14*r);
+      }
+    }
+    setTimeout(()=>requestAnimationFrame(loop),120);
+  })();
+}
+
+/* ---- AI answer (Gemini free) ---- */
+function frame(){
+  const c=document.createElement("canvas"),max=512,s=Math.min(1,max/Math.max(v.videoWidth,v.videoHeight));
+  c.width=Math.round(v.videoWidth*s);c.height=Math.round(v.videoHeight*s);c.getContext("2d").drawImage(v,0,0,c.width,c.height);
+  return c.toDataURL("image/jpeg",.7).split(",")[1];
+}
+function float(t,b){$("ft").textContent=t;$("fb").textContent=b;$("float").classList.add("show");$("hint").style.display="none"}
+async function ask(){
+  busy=true;lastAsk=Date.now();$("dot").classList.add("on","think");
+  ctrl?.abort();ctrl=new AbortController();
+  const q=$("q").value.trim();
+  const prompt=`You are a live camera assistant. ${MODES[mode][1]}${q?` Also answer: "${q}".`:""}
+Format: first line = the answer/name in under 8 words. Then at most 2 short lines of useful detail. Plain text, no markdown. If nothing clear is in view, reply exactly: ...`;
+  let text="";
+  try{
+    const body={contents:[{parts:[{text:prompt},{inline_data:{mime_type:"image/jpeg",data:frame()}}]}],generationConfig:{maxOutputTokens:mode===2?500:160,temperature:.3}};
+    if(/2\.5/.test(cfg.model))body.generationConfig.thinkingConfig={thinkingBudget:mode===2&&!/lite/.test(cfg.model)?512:0};
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:streamGenerateContent?alt=sse`,{
+      method:"POST",signal:ctrl.signal,headers:{"Content-Type":"application/json","x-goog-api-key":cfg.key},body:JSON.stringify(body)});
+    if(!r.ok){
+      float(r.status===429?"Slow down":"Key problem",r.status===429?"Free limit hit. Answers resume in a minute.":r.status===400||r.status===403?"Tap Key and check your API key.":"Error "+r.status);
+      if(r.status===429)lastAsk=Date.now()+30000;return;
+    }
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
+    for(;;){
+      const{done,value}=await rd.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});let i;
+      while((i=buf.indexOf("\n"))>=0){
+        const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith("data:"))continue;
+        try{const j=JSON.parse(line.slice(5));text+=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||"").join("");
+          if(text.trim()&&!text.trim().startsWith("...")){const [h,...rest]=text.trim().split("\n");float(h,rest.join("\n").trim())}}catch{}
+      }
+    }
+  }catch(e){if(e.name!=="AbortError")float("No internet","Check your connection.")}
+  finally{busy=false;$("dot").classList.remove("think")}
+}
+// tap the screen to ask again right now
+$("ov").onclick=()=>{if(cfg.key&&!busy&&v.videoWidth&&!paused){prevSig=sig();askedSig=prevSig;ask()}};
+$("float").onclick=()=>$("float").classList.remove("show");
+
+$("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"Resume":"Pause";$("pause").classList.toggle("on",paused);$("pause").setAttribute("aria-pressed",paused);
+  if(paused){v.pause();ctrl?.abort()}else{v.play();askedSig=null}};
+
+/* ---- settings ---- */
+$("set").onclick=()=>{$("key").value=cfg.key;$("model").value=cfg.model;$("sheet").classList.add("show")};
+$("save").onclick=()=>{cfg.key=$("key").value.trim();cfg.model=$("model").value;store.set("aic_key",cfg.key);store.set("aic_model2",cfg.model);$("sheet").classList.remove("show");askedSig=null};
+$("sheet").onclick=e=>{if(e.target===$("sheet"))$("sheet").classList.remove("show")};
+
+start();loadDet();
+}
+</script>
+</body>
+</html>
