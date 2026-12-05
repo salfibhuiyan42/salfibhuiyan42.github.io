@@ -88,9 +88,10 @@ video,#ov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     <input id="key" type="password" placeholder="AIza…" autocomplete="off">
     <label for="model">Model</label>
     <select id="model">
-      <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (fastest, recommended)</option>
-      <option value="gemini-2.5-flash">gemini-2.5-flash (smarter, slower)</option>
-      <option value="gemini-flash-lite-latest">gemini-flash-lite-latest</option>
+      <option value="gemini-flash-lite-latest">Flash-Lite latest (fastest, recommended)</option>
+      <option value="gemini-flash-latest">Flash latest (smarter, slower)</option>
+      <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+      <option value="gemini-2.5-flash">gemini-2.5-flash</option>
     </select>
     <button id="save">Save</button>
   </div>
@@ -116,7 +117,7 @@ const MOVE_T=14, NEW_T=10;   // motion / scene-change thresholds
 let mode=0,stream=null,facing="environment",det=null,paused=false,busy=false,ctrl=null;
 let lastAsk=0,steadySince=0,prevSig=null,askedSig=null;
 const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,x)=>{try{localStorage.setItem(k,x)}catch{}}};
-const cfg={key:store.get("aic_key")||"",model:store.get("aic_model2")||"gemini-2.5-flash-lite"};
+const cfg={key:store.get("aic_key")||"",model:store.get("aic_model3")||"gemini-flash-lite-latest"};
 
 $("modes").innerHTML=MODES.map((m,i)=>`<button class="m${i?"":" sel"}" data-i="${i}">${m[0]}</button>`).join("");
 $("modes").onclick=e=>{const b=e.target.closest(".m");if(!b)return;mode=+b.dataset.i;[...$("modes").children].forEach(c=>c.classList.toggle("sel",c===b));askedSig=null};
@@ -194,7 +195,8 @@ function frame(){
   return c.toDataURL("image/jpeg",.7).split(",")[1];
 }
 function float(t,b){$("ft").textContent=t;$("fb").textContent=b;$("float").classList.add("show");$("hint").style.display="none"}
-async function ask(){
+const MODELS=["gemini-flash-lite-latest","gemini-flash-latest","gemini-2.5-flash-lite","gemini-2.5-flash","gemini-2.0-flash"];
+async function ask(tried=[]){
   busy=true;lastAsk=Date.now();$("dot").classList.add("on","think");
   ctrl?.abort();ctrl=new AbortController();
   const q=$("q").value.trim();
@@ -207,7 +209,15 @@ Format: first line = the answer/name in under 8 words. Then at most 2 short line
     const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${cfg.model}:streamGenerateContent?alt=sse`,{
       method:"POST",signal:ctrl.signal,headers:{"Content-Type":"application/json","x-goog-api-key":cfg.key},body:JSON.stringify(body)});
     if(!r.ok){
-      float(r.status===429?"Slow down":"Key problem",r.status===429?"Free limit hit. Answers resume in a minute.":r.status===400||r.status===403?"Tap Key and check your API key.":"Error "+r.status);
+      let em="";try{em=(await r.json()).error?.message||""}catch{}
+      const badModel=r.status===404||/model|not found|not supported/i.test(em)&&!/api key/i.test(em);
+      if(badModel&&!tried.includes(cfg.model)){
+        tried.push(cfg.model);const next=MODELS.find(m=>!tried.includes(m));
+        if(next){cfg.model=next;store.set("aic_model3",next);float("Switching model…",next);return await ask(tried)}
+      }
+      const keyBad=/api key|API_KEY|permission|denied/i.test(em)||r.status===401||r.status===403;
+      float(r.status===429?"Slow down":keyBad?"Key problem":"Gemini error "+r.status,
+        r.status===429?"Free limit hit. Answers resume in a minute.":(em||"Error "+r.status).slice(0,240)+(keyBad?"\nTap Key to fix.":""));
       if(r.status===429)lastAsk=Date.now()+30000;return;
     }
     const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
@@ -232,7 +242,7 @@ $("pause").onclick=()=>{paused=!paused;$("pause").textContent=paused?"Resume":"P
 
 /* ---- settings ---- */
 $("set").onclick=()=>{$("key").value=cfg.key;$("model").value=cfg.model;$("sheet").classList.add("show")};
-$("save").onclick=()=>{cfg.key=$("key").value.trim();cfg.model=$("model").value;store.set("aic_key",cfg.key);store.set("aic_model2",cfg.model);$("sheet").classList.remove("show");askedSig=null};
+$("save").onclick=()=>{cfg.key=$("key").value.trim();cfg.model=$("model").value;store.set("aic_key",cfg.key);store.set("aic_model3",cfg.model);$("sheet").classList.remove("show");askedSig=null};
 $("sheet").onclick=e=>{if(e.target===$("sheet"))$("sheet").classList.remove("show")};
 
 start();loadDet();
