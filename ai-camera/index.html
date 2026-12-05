@@ -44,6 +44,8 @@ video,#ov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #sheet input,#sheet select{width:100%;font-size:16px;padding:11px;border-radius:10px;border:1px solid #444;background:#000;color:#fff;margin:6px 0 12px}
 #sheet label{font-size:13px;color:#aaa}
 #save{width:100%;background:#ff4f45;color:#fff;border:0;border-radius:12px;padding:13px;font:700 16px system-ui}
+#tap{position:absolute;inset:0;display:none;width:100%;border:0;background:#000c;color:#fff;font:700 20px system-ui;z-index:5}
+#tap.show{display:block}
 #msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:28px;text-align:center;color:#ddd;background:#000;z-index:4}
 #msg.show{display:flex}
 #msg div{max-width:420px}
@@ -74,6 +76,7 @@ video,#ov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
     </div>
   </div>
 
+  <button id="tap">Tap to start camera</button>
   <div id="msg"><div><p id="msgT">Starting camera…</p><button class="ib" id="retry">Try again</button></div></div>
 </div>
 
@@ -129,8 +132,12 @@ async function start(){
   }
   try{
     stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}},audio:false});
-    v.srcObject=stream;await v.play();$("msg").classList.remove("show");
+    v.muted=true;v.setAttribute("playsinline","");v.setAttribute("muted","");
+    v.srcObject=stream;$("msg").classList.remove("show");
     if(!cfg.key)$("sheet").classList.add("show");
+    // iPhone Safari sometimes won't start live video without a tap: try, then ask for a tap
+    const ok=await Promise.race([v.play().then(()=>true,()=>false),new Promise(r=>setTimeout(()=>r(false),1500))]);
+    if(!ok||!v.videoWidth)needTap();
   }catch(e){
     const n=e&&e.name;
     const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -140,6 +147,9 @@ async function start(){
       :"Couldn't start the camera ("+(n||"error")+"). Tap Try again.");
   }
 }
+function needTap(){$("tap").classList.add("show")}
+$("tap").onclick=async()=>{try{await v.play()}catch{}if(v.videoWidth||!v.paused)$("tap").classList.remove("show")};
+v.addEventListener("playing",()=>$("tap").classList.remove("show"));
 $("retry").onclick=start;
 $("flip").onclick=()=>{facing=facing==="environment"?"user":"environment";start()};
 
