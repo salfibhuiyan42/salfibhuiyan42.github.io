@@ -216,8 +216,10 @@ Format: first line = the answer/name in under 8 words. Then at most 2 short line
         if(next){cfg.model=next;store.set("aic_model3",next);float("Switching model…",next);return await ask(tried)}
       }
       const keyBad=/api key|API_KEY|permission|denied/i.test(em)||r.status===401||r.status===403;
-      float(r.status===429?"Slow down":keyBad?"Key problem":"Gemini error "+r.status,
-        r.status===429?"Free limit hit. Answers resume in a minute.":(em||"Error "+r.status).slice(0,240)+(keyBad?"\nTap Key to fix.":""));
+      const billing=/free tier|billing/i.test(em);
+      float(r.status===429&&!billing?"Slow down":billing?"Free tier blocked for this key":keyBad?"Key problem":"Gemini error "+r.status,
+        billing?"Google won't give this key free use. Make a NEW key in a NEW project at aistudio.google.com/apikey, then tap Key and paste it.":r.status===429?"Free limit hit. Answers resume in a minute.":(em||"Error "+r.status).slice(0,240)+(keyBad?"\nTap Key to fix.":""));
+      if(billing)return;
       if(r.status===429)lastAsk=Date.now()+30000;return;
     }
     const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
