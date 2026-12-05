@@ -82,11 +82,13 @@ video,#ov{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 <div id="sheet">
   <div class="box">
-    <h2>Free Gemini key</h2>
-    <p>1. Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and sign in with Google.<br>2. Tap “Create API key” and copy it.<br>3. Paste it below. It stays only on this phone.</p>
+    <h2>Free AI key</h2>
+    <p><b>Option A: OpenRouter (free, no Google)</b><br>Open <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">openrouter.ai/settings/keys</a>, sign in, tap “Create key”, copy it (starts with sk-or-).</p>
+    <p><b>Option B: Gemini</b><br>Open <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → Create API key → <i>in a new project</i>.</p>
+    <p>Paste either key below. The page knows which one it is. It stays only on this phone.</p>
     <label for="key">API key</label>
-    <input id="key" type="password" placeholder="AIza…" autocomplete="off">
-    <label for="model">Model</label>
+    <input id="key" type="password" placeholder="sk-or-… or AIza…" autocomplete="off">
+    <label for="model">Gemini model (OpenRouter picks a free one itself)</label>
     <select id="model">
       <option value="gemini-4-hydrogen">Gemini 4 Hydrogen</option>
       <option value="gemini-flash-lite-latest">Flash-Lite latest (fastest, recommended)</option>
@@ -166,7 +168,7 @@ setInterval(()=>{
   if(moving){steadySince=now;$("aim").classList.remove("steady");return}
   $("aim").classList.add("steady");
   const isNew=!askedSig||diff(s,askedSig)>NEW_T;
-  if(isNew&&now-steadySince>=STEADY_MS&&now-lastAsk>=MIN_GAP&&!busy&&cfg.key){askedSig=s;ask()}
+  if(isNew&&now-steadySince>=STEADY_MS&&now-lastAsk>=(isOR()?7000:MIN_GAP)&&!busy&&cfg.key){askedSig=s;ask()}
 },150);
 
 /* ---- instant offline labels (free, on-device) ---- */
@@ -196,8 +198,48 @@ function frame(){
   return c.toDataURL("image/jpeg",.7).split(",")[1];
 }
 function float(t,b){$("ft").textContent=t;$("fb").textContent=b;$("float").classList.add("show");$("hint").style.display="none"}
+const OR_MODELS=["openrouter/free","google/gemma-4-31b-it:free","qwen/qwen3.8-27b:free","nvidia/nemotron-3.5-super-vl:free","google/gemma-4-26b-a4b-it:free"];
+const isOR=()=>/^sk-or-/.test(cfg.key);
+async function askOR(tried=[]){
+  busy=true;lastAsk=Date.now();$("dot").classList.add("on","think");
+  ctrl?.abort();ctrl=new AbortController();
+  const model=OR_MODELS.find(m=>!tried.includes(m));
+  const q=$("q").value.trim();
+  const prompt=`You are a live camera assistant. ${MODES[mode][1]}${q?` Also answer: "${q}".`:""}
+Format: first line = the answer/name in under 8 words. Then ${mode===2?"up to 6":"at most 2"} short lines of useful detail. Plain text, no markdown. If nothing clear is in view, reply exactly: ...`;
+  let text="";
+  try{
+    const r=await fetch("https://openrouter.ai/api/v1/chat/completions",{method:"POST",signal:ctrl.signal,
+      headers:{"Content-Type":"application/json","Authorization":"Bearer "+cfg.key,"X-Title":"AI Camera"},
+      body:JSON.stringify({model,stream:true,max_tokens:mode===2?700:200,temperature:.3,
+        messages:[{role:"user",content:[{type:"text",text:prompt},{type:"image_url",image_url:{url:"data:image/jpeg;base64,"+frame()}}]}]})});
+    if(!r.ok){
+      let em="";try{em=(await r.json()).error?.message||""}catch{}
+      if((r.status===404||r.status===400&&/model|endpoint|image|support/i.test(em))&&OR_MODELS.some(m=>m!==model&&!tried.includes(m))){
+        float("Switching model…","");return await askOR([...tried,model]);
+      }
+      const keyBad=r.status===401||r.status===403;
+      float(r.status===429?"Slow down":keyBad?"Key problem":"OpenRouter error "+r.status,
+        r.status===429?"Free limit hit (about 50 answers a day, 20 a minute). Wait a bit.":(em||"Error "+r.status).slice(0,240)+(keyBad?"\nTap Key to fix.":""));
+      lastAsk=Date.now()+(r.status===429?60000:15000);return;
+    }
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf="";
+    for(;;){
+      const{done,value}=await rd.read();if(done)break;
+      buf+=dec.decode(value,{stream:true});let i;
+      while((i=buf.indexOf("\n"))>=0){
+        const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith("data:")||line.includes("[DONE]"))continue;
+        try{const j=JSON.parse(line.slice(5));if(j.error){float("OpenRouter error",String(j.error.message||"").slice(0,200));continue}
+          text+=j.choices?.[0]?.delta?.content||"";
+          if(text.trim()&&!text.trim().startsWith("...")){const [h,...rest]=text.trim().split("\n");float(h,rest.join("\n").trim())}}catch{}
+      }
+    }
+  }catch(e){if(e.name!=="AbortError")float("No internet","Check your connection.")}
+  finally{busy=false;$("dot").classList.remove("think")}
+}
 const MODELS=["gemini-flash-lite-latest","gemini-4-hydrogen","gemini-flash-latest","gemini-2.5-flash-lite","gemini-2.5-flash","gemini-2.0-flash"];
 async function ask(tried=[]){
+  if(isOR())return askOR();
   busy=true;lastAsk=Date.now();$("dot").classList.add("on","think");
   ctrl?.abort();ctrl=new AbortController();
   const q=$("q").value.trim();
